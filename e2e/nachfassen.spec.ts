@@ -60,7 +60,8 @@ test('Nachfassen unvollständige Antwort', async ({ page }, testInfo) => {
   // Nachfassen und unvollständige Antwort auswählen
   const nachfassenButton = page.locator('button', { hasText: 'Nachfassen' });
   await nachfassenButton.click();
-  const keineAntwortButton = page.locator('button', { hasText: 'Ich erhielt unvollständige Antwort' });
+  // Neuere Datensätze beschriften den Knopf mit "Ich erhielt eine unvollständige Antwort"
+  const keineAntwortButton = page.locator('button', { hasText: /Ich erhielt (eine )?unvollständige Antwort/ });
   await keineAntwortButton.click();
 
   // Prüfen, dass es sich um die Vorlage unvollständige Antwort handelt
