@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Paragraph from './Paragraph.svelte';
   import Bullets from './Bullets.svelte';
+  import LetterDataInfoReqIntelligence from './LetterDataInfoReqIntelligence.svelte';
   import RemoveNodeAction from './RemoveNodeAction.svelte';
   import HideNodeAction from './HideNodeAction.svelte';
   import { c as _ } from '../stores.js';
@@ -15,6 +16,11 @@
   let selectedOrg = $derived($data.getOrg($userData.org))
   let selectedTypes = $derived($data.getTypes($userData.types || []))
   let selectedEvent = $derived($data.getEvent($userData.event))
+  // Requests to the Federal Intelligence Service rest on the NDG instead of the DSG
+  // and therefore use a letter body of their own.
+  let isIntelligenceRequest = $derived(selectedTypes.some(type => type.handle === 'intelligence'))
+  // Types such as "intelligence" or "authority" only select the letter and add no paragraphs.
+  let typesWithParagraphs = $derived(selectedTypes.filter(type => type.paragraphs && type.paragraphs.length > 0))
   let customOpening = $state()
   let orgAddressTo = $derived(selectedOrg ? nl2br(escapeHtml(selectedOrg.address)) : '')
   let hidePrivacyStatementParagraphs = $state(false)
@@ -156,68 +162,73 @@
       {/await}
     {/if}
 
-    <p contenteditable spellcheck="false">
-      {$_("letter.initial_request", {default: "Ich ersuche Sie, insbesondere mit Verweis auf Art.\u00A025 des Bundesgesetzes über den Datenschutz (DSG) vom 25.\u00A0September\u00A02020, mir innerhalb von 30 Tagen mitzuteilen, ob Daten über mich bearbeitet werden."})}
-    </p>
-    <p>
-      {$_("letter.info_requirement", {default: "Sofern Daten über mich bearbeitet werden, ersuche ich Sie weiter, mir diejenigen Informationen mitzuteilen, die erforderlich sind, damit ich meine Rechte gemäss DSG geltend machen kann und eine transparente Bearbeitung meiner Daten gewährleistet ist."})}
-    </p>
-    <p>
-      {$_("letter.request_info_list", {default: "Ich ersuche Sie in diesem Rahmen, mir in jedem Fall folgende Informationen mitzuteilen:"})}
-    </p>
-    <ol>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_1", {default: "Identität und Kontaktdaten aller Verantwortlichen"})}</li>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_2", {default: "Alle bearbeiteten Personendaten als solche"})}</li>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_3", {default: "Bearbeitungszweck der Personendaten"})}</li>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_4", {default: "Aufbewahrungsdauer der Personendaten"})}</li>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_5", {default: "Herkunft der Personendaten"})}</li>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_6", {default: "Empfängerinnen und Empfänger der Personendaten"})}</li>
-      <li contenteditable spellcheck="false">{$_("letter.list_item_7", {default: "Vorliegen einer automatisierten Einzelentscheidung und deren Logik"})}</li>
-    </ol>
+    {#if isIntelligenceRequest}
+      <LetterDataInfoReqIntelligence></LetterDataInfoReqIntelligence>
+    {:else}
+      <p contenteditable spellcheck="false">
+        {$_("letter.initial_request", {default: "Ich ersuche Sie, insbesondere mit Verweis auf Art.\u00A025 des Bundesgesetzes über den Datenschutz (DSG) vom 25.\u00A0September\u00A02020, mir innerhalb von 30 Tagen mitzuteilen, ob Daten über mich bearbeitet werden."})}
+      </p>
+      <p>
+        {$_("letter.info_requirement", {default: "Sofern Daten über mich bearbeitet werden, ersuche ich Sie weiter, mir diejenigen Informationen mitzuteilen, die erforderlich sind, damit ich meine Rechte gemäss DSG geltend machen kann und eine transparente Bearbeitung meiner Daten gewährleistet ist."})}
+      </p>
+      <p>
+        {$_("letter.request_info_list", {default: "Ich ersuche Sie in diesem Rahmen, mir in jedem Fall folgende Informationen mitzuteilen:"})}
+      </p>
+      <ol>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_1", {default: "Identität und Kontaktdaten aller Verantwortlichen"})}</li>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_2", {default: "Alle bearbeiteten Personendaten als solche"})}</li>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_3", {default: "Bearbeitungszweck der Personendaten"})}</li>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_4", {default: "Aufbewahrungsdauer der Personendaten"})}</li>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_5", {default: "Herkunft der Personendaten"})}</li>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_6", {default: "Empfängerinnen und Empfänger der Personendaten"})}</li>
+        <li contenteditable spellcheck="false">{$_("letter.list_item_7", {default: "Vorliegen einer automatisierten Einzelentscheidung und deren Logik"})}</li>
+      </ol>
 
-    {#if selectedOrg && !selectedEvent}
-      {#await selectedOrg then org}
-        {#if org.privacyStatement && org.privacyStatement.paragraphs}
-          <div class:hide-for-print={hidePrivacyStatementParagraphs}>
-            {#each org.privacyStatement.paragraphs as paragraph}
+      {#if selectedOrg && !selectedEvent}
+        {#await selectedOrg then org}
+          {#if org.privacyStatement && org.privacyStatement.paragraphs}
+            <div class:hide-for-print={hidePrivacyStatementParagraphs}>
+              {#each org.privacyStatement.paragraphs as paragraph}
+                <Paragraph paragraph={paragraph}></Paragraph>
+              {/each}
+            </div>
+          {/if}
+          {#if org.privacyStatement && org.privacyStatement.bullets}
+            <Bullets bullets={org.privacyStatement.bullets} on:hidden={handleBulletHiddenChange}></Bullets>
+          {/if}
+        {/await}
+      {/if}
+
+      {#each typesWithParagraphs as type}
+        <div class="no-break-inside">
+          <h2 contenteditable spellcheck="false">{type.serviceLabel}</h2>
+          {#each type.paragraphs as paragraph, i}
+            {#if i === 0}
               <Paragraph paragraph={paragraph}></Paragraph>
-            {/each}
-          </div>
-        {/if}
-        {#if org.privacyStatement && org.privacyStatement.bullets}
-          <Bullets bullets={org.privacyStatement.bullets} on:hidden={handleBulletHiddenChange}></Bullets>
-        {/if}
-      {/await}
-    {/if}
-
-    {#each selectedTypes as type}
-      <div class="no-break-inside">
-        <h2 contenteditable spellcheck="false">{type.serviceLabel}</h2>
+            {/if}
+          {/each}
+        </div>
         {#each type.paragraphs as paragraph, i}
-          {#if i === 0}
+          {#if i > 0}
             <Paragraph paragraph={paragraph}></Paragraph>
           {/if}
         {/each}
-      </div>
-      {#each type.paragraphs as paragraph, i}
-        {#if i > 0}
-          <Paragraph paragraph={paragraph}></Paragraph>
-        {/if}
       {/each}
-    {/each}
 
-    <p contenteditable spellcheck="false" class="no-break-after">
-      {$_("letter.electronic_form", {default: "Ich bitte Sie, die Auskunft in elektronischer Form zu erteilen, zum Beispiel als PDF- oder CSV-Dateien zum sicheren Download."})}
-    </p>
-    <p contenteditable spellcheck="false" class="no-break-after">
-      {$_("letter.confirm_accuracy", {default: "Ich bitte Sie weiter, die Richtigkeit und Vollständigkeit der erteilten Auskunft zu bestätigen."})}
-    </p>
-    <p contenteditable spellcheck="false" class="no-break-after">
-      {$_("letter.refusal_explanation", {default: "Sollten Sie die Auskunft wider Erwarten nicht, oder nicht vollständig oder noch nicht erteilen können, ersuche ich Sie um Angaben, wieso die Auskunft verweigert, eingeschränkt oder aufgeschoben wird."})}
-    </p>
-    <p contenteditable spellcheck="false" class="no-break-after">
-      {$_("letter.id_copy_purpose", {default: "Die beiliegende Kopie eines amtlichen Ausweises dient ausschliesslich dem Zweck, mich mit angemessenen Massnahmen zu identifizieren. Die Ausweis-Kopie darf für keinen anderen Zweck verwendet werden."})}
-    </p>
+      <p contenteditable spellcheck="false" class="no-break-after">
+        {$_("letter.electronic_form", {default: "Ich bitte Sie, die Auskunft in elektronischer Form zu erteilen, zum Beispiel als PDF- oder CSV-Dateien zum sicheren Download."})}
+      </p>
+      <p contenteditable spellcheck="false" class="no-break-after">
+        {$_("letter.confirm_accuracy", {default: "Ich bitte Sie weiter, die Richtigkeit und Vollständigkeit der erteilten Auskunft zu bestätigen."})}
+      </p>
+      <p contenteditable spellcheck="false" class="no-break-after">
+        {$_("letter.refusal_explanation", {default: "Sollten Sie die Auskunft wider Erwarten nicht, oder nicht vollständig oder noch nicht erteilen können, ersuche ich Sie um Angaben, wieso die Auskunft verweigert, eingeschränkt oder aufgeschoben wird."})}
+      </p>
+      <p contenteditable spellcheck="false" class="no-break-after">
+        {$_("letter.id_copy_purpose", {default: "Die beiliegende Kopie eines amtlichen Ausweises dient ausschliesslich dem Zweck, mich mit angemessenen Massnahmen zu identifizieren. Die Ausweis-Kopie darf für keinen anderen Zweck verwendet werden."})}
+      </p>
+    {/if}
+
     <div class="no-break-inside">
        <p contenteditable spellcheck="false" class="no-break-after">
          {$_("closing", {default: "Besten Dank und freundliche Grüsse"})}
