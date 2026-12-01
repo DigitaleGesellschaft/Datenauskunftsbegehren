@@ -42,6 +42,17 @@ test('Info kann angezeigt werden und zeigt Version und Git-Revision', async ({ p
   await expect(credits).toContainText(gitRevision);
 });
 
+test('Info verlinkt Version auf das Release und Git-Revision auf den Commit', async ({ page }) => {
+  await page.goto('');
+  await page.locator('[data-qa="credits-button"]').click();
+
+  const version = page.locator('[data-qa="app-version"]');
+  await expect(version.getByRole('link', { name: packageJson.version, exact: true }))
+    .toHaveAttribute('href', `https://github.com/DigitaleGesellschaft/Datenauskunftsbegehren/releases/tag/v${packageJson.version}`);
+  await expect(version.getByRole('link', { name: gitRevision, exact: true }))
+    .toHaveAttribute('href', `https://github.com/DigitaleGesellschaft/Datenauskunftsbegehren/commit/${gitRevision}`);
+});
+
 test('Credits führen Testing auf und keinen Abschnitt Kampagne mehr', async ({ page }) => {
   await page.goto('');
 

@@ -121,11 +121,13 @@ jobs:
             exit 1
           fi
           VERSION=${{ steps.semver.outputs.version }}
-          EXPECTED="${VERSION#v} ($(git rev-parse --short HEAD))"
-          if ! grep -rqF "$EXPECTED" dist/assets; then
-            echo "❌ Version und Git-Revision \"$EXPECTED\" wurden im Build nicht gefunden!"
-            exit 1
-          fi
+          # Version und Git-Revision werden in den Credits auf das Release bzw. den Commit verlinkt
+          for EXPECTED in "/releases/tag/$VERSION" "/commit/$(git rev-parse --short HEAD)"; do
+            if ! grep -rqF "$EXPECTED" dist/assets; then
+              echo "❌ Link \"$EXPECTED\" (Version bzw. Git-Revision) wurde im Build nicht gefunden!"
+              exit 1
+            fi
+          done
 
       - name: 📦 dist Ordner als Archiv packen
         run: |

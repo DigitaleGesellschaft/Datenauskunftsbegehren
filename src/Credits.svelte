@@ -30,6 +30,9 @@
     const digitalfonds_name = $_("digitalfonds_name", {default: "Digitalfonds"});
     const digiges_contact_url = $_("digiges_contact_url", {default: "https://www.digitale-gesellschaft.ch/uber-uns/kontakt/"});
     const digiges_donation_url = $_("digiges_donation_url", {default: "https://www.digitale-gesellschaft.ch/uber-uns/unterstuetzer-werden/"});
+    const repo_url = "https://github.com/DigitaleGesellschaft/Datenauskunftsbegehren";
+    const release_url = `${repo_url}/releases/tag/v${__APP_VERSION__}`;
+    const commit_url = /^[0-9a-f]{7,40}$/.test(__GIT_REVISION__) ? `${repo_url}/commit/${__GIT_REVISION__}` : null;
     const generator_source_code = $_("generator_source_code", {default: "Quellcode des Generators"});
 
 </script>
@@ -178,7 +181,11 @@
     </li>
   </ul>
   <h2>Code</h2>
-  <p>{$_("version", { default: "Version" })}: {__APP_VERSION__} ({__GIT_REVISION__})</p>
+  <p data-qa="app-version">
+    {$_("version", { default: "Version" })}:
+    <a target="_blank" rel="noopener noreferrer" href={release_url}>{__APP_VERSION__}</a>
+    ({#if commit_url}<a target="_blank" rel="noopener noreferrer" href={commit_url}>{__GIT_REVISION__}</a>{:else}{__GIT_REVISION__}{/if})
+  </p>
   <p>
     {@html $_(
       "code_license_info",
