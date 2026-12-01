@@ -4,7 +4,7 @@ import { screenshotPath } from './screenshot';
 // Ein Datenauskunftsbegehren an den Nachrichtendienst des Bundes stützt sich auf Art. 63 NDG
 // statt auf das DSG und hat deshalb einen eigenen Grundbrief. Ausgelöst wird er über den
 // Geschäftsbereich "intelligence" (Datenauskunftsbegehren-Data#119). Damit die Tests nicht vom
-// heruntergeladenen Stand des Datensatzes abhängen, werden Typ und Organisation eingeschleust.
+// heruntergeladenen Stand des Datensatzes abhängen, werden Typ und Organisation bei Bedarf eingeschleust.
 
 const NBSP = ' ';
 
@@ -18,17 +18,22 @@ async function addIntelligenceToDataset(page: Page) {
     const lang = route.request().url().endsWith('data_fr.json') ? 'fr' : 'de';
     const response = await route.fetch();
     const json = await response.json();
-    json.types.push({
-      handle: 'intelligence',
-      label: intelligence[lang].label,
-      serviceLabel: intelligence[lang].label,
-      paragraphs: [],
-    });
-    json.orgs.push({
-      name: intelligence[lang].org,
-      address: 'Nachrichtendienst des Bundes\nDatenschutzberatung\nPapiermühlestrasse 20\n3003 Bern',
-      types: ['intelligence'],
-    });
+    // Neuere Datensätze enthalten Typ und Organisation bereits; dann nichts doppelt anlegen
+    if (!json.types.some((type: { handle: string }) => type.handle === 'intelligence')) {
+      json.types.push({
+        handle: 'intelligence',
+        label: intelligence[lang].label,
+        serviceLabel: intelligence[lang].label,
+        paragraphs: [],
+      });
+    }
+    if (!json.orgs.some((org: { types?: string[] }) => org.types?.includes('intelligence'))) {
+      json.orgs.push({
+        name: intelligence[lang].org,
+        address: 'Nachrichtendienst des Bundes\nDatenschutzberatung\nPapiermühlestrasse 20\n3003 Bern',
+        types: ['intelligence'],
+      });
+    }
     await route.fulfill({ json });
   });
 }
@@ -77,24 +82,75 @@ test('NDB aus der Liste wählen erzeugt den Brief nach NDG', async ({ page }, te
   await page.screenshot({ path: screenshotPath(testInfo, '02-ndb-brief.png'), fullPage: true });
 });
 
-test('Einstieg über den Geschäftsbereich Nachrichtendienst mit eigener Adresse', async ({ page }, testInfo) => {
+test('Einstieg über den Geschäftsbereich Nachrichtendienst wählt den NDB automatisch aus', async ({ page }, testInfo) => {
+  await page.goto('');
+
+  await page.locator('button.one', { hasText: intelligence.de.label }).click();
+
+  // Der Geschäftsbereich hat nur eine Organisation, sie ist deshalb bereits ausgewählt
+  const stepUI = page.locator('div.step-ui');
+  await expect(stepUI.locator('.org-selection')).toContainText(intelligence.de.org);
+  await expect.poll(() => decodeURI(page.url())).toContain(`"org":"${intelligence.de.org}"`);
+
+  await stepUI.locator('input#userName').fill('E2E Person');
+  await stepUI.locator('textarea#userAddress').fill('E2E Strasse\n1000 E2EOrt');
+
+  await page.screenshot({ path: screenshotPath(testInfo, '01-ndb-vorausgewaehlt.png'), fullPage: true });
+
+  await page.locator('button', { hasText: 'Brief generieren' }).click();
+
+  const letter = page.locator('[data-qa="letter"]');
+  await expect(letter).toContainText('Papiermühlestrasse 20');
+  await expect(letter).toContainText('Bundesgesetzes über den Nachrichtendienst (NDG)');
+  await expect(letter).not.toContainText('Aufbewahrungsdauer der Personendaten');
+
+  await page.screenshot({ path: screenshotPath(testInfo, '02-ndb-brief-geschaeftsbereich.png'), fullPage: true });
+});
+
+test('Eine geleerte Vorauswahl bleibt leer und die eigene Adresse wird verwendet', async ({ page }, testInfo) => {
   await page.goto('');
 
   await page.locator('button.one', { hasText: intelligence.de.label }).click();
 
   const stepUI = page.locator('div.step-ui');
+  const orgSelection = stepUI.locator('.org-selection');
+  await expect(orgSelection).toContainText(intelligence.de.org);
+  await orgSelection.locator('.clear-select').click();
+  await expect(orgSelection).not.toContainText(intelligence.de.org);
+
   await stepUI.locator('input#userName').fill('E2E Person');
   await stepUI.locator('textarea#userAddress').fill('E2E Strasse\n1000 E2EOrt');
   await stepUI.locator('textarea#orgAddress').fill('E2E Nachrichtendienst\n3003 Bern');
+  await expect(orgSelection).not.toContainText(intelligence.de.org);
 
   await page.locator('button', { hasText: 'Brief generieren' }).click();
 
   const letter = page.locator('[data-qa="letter"]');
   await expect(letter).toContainText('E2E Nachrichtendienst');
+  await expect(letter).not.toContainText('Papiermühlestrasse 20');
   await expect(letter).toContainText('Bundesgesetzes über den Nachrichtendienst (NDG)');
-  await expect(letter).not.toContainText('Aufbewahrungsdauer der Personendaten');
 
-  await page.screenshot({ path: screenshotPath(testInfo, '01-ndb-brief-geschaeftsbereich.png'), fullPage: true });
+  await page.screenshot({ path: screenshotPath(testInfo, '01-ndb-brief-eigene-adresse.png'), fullPage: true });
+});
+
+test('Eine eigene Adresse aus dem Link wird nicht durch die Vorauswahl ersetzt', async ({ page }) => {
+  await page.goto(urlFor({ entry: 'type', types: ['intelligence'], orgAddressEntry: 'E2E Nachrichtendienst\n3003 Bern' }));
+
+  const stepUI = page.locator('div.step-ui');
+  await expect(stepUI.locator('textarea#orgAddress')).toHaveValue('E2E Nachrichtendienst\n3003 Bern');
+  await expect(stepUI.locator('.org-selection')).not.toContainText(intelligence.de.org);
+  await expect.poll(() => decodeURI(page.url())).not.toContain('"org":');
+});
+
+test('Geschäftsbereiche mit mehreren Organisationen wählen nichts vor', async ({ page }) => {
+  await page.goto('');
+
+  await page.locator('button.one', { hasText: 'Mobilfunk' }).click();
+
+  const stepUI = page.locator('div.step-ui');
+  await expect(stepUI.locator('textarea#orgAddress')).toBeVisible();
+  await expect(stepUI.locator('[data-qa="org-search-input"]')).toHaveValue('');
+  await expect.poll(() => decodeURI(page.url())).not.toContain('"org":');
 });
 
 test('NDB-Brief auf Französisch', async ({ page }, testInfo) => {
