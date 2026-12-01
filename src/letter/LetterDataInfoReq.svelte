@@ -18,7 +18,10 @@
   let selectedEvent = $derived($data.getEvent($userData.event))
   // Requests to the Federal Intelligence Service rest on the NDG instead of the DSG
   // and therefore use a letter body of their own.
-  let isIntelligenceRequest = $derived(selectedTypes.some(type => type.handle === 'intelligence'))
+  // The organisation's own sector counts as well, so a saved link without it still gets this letter.
+  let isIntelligenceRequest = $derived(
+    selectedTypes.some(type => type.handle === 'intelligence')
+    || !!selectedOrg?.types.some((/** @type {import('../models/Type.js').default} */ type) => type.handle === 'intelligence'))
   // Types such as "intelligence" or "authority" only select the letter and add no paragraphs.
   let typesWithParagraphs = $derived(selectedTypes.filter(type => type.paragraphs && type.paragraphs.length > 0))
   let customOpening = $state()

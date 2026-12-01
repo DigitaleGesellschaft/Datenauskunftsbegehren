@@ -9,6 +9,11 @@
 
   let selectedOrg = $derived($data.getOrg($userData.org))
   let variables = $derived(selectedOrg ? selectedOrg.variables : [])
+  // Only sectors that add paragraphs are services the user can choose. Sectors without paragraphs,
+  // such as the intelligence service, merely determine the letter and must not be deselected.
+  let serviceTypes = $derived(selectedOrg
+    ? selectedOrg.types.filter((/** @type {import('../models/Type.js').default} */ type) => type.paragraphs && type.paragraphs.length > 0)
+    : [])
 
   $effect(() => {
     const org = selectedOrg
@@ -41,10 +46,10 @@
 {#if selectedOrg}
   <h2>{$_("provide_more_details", { default: "Mach noch einige Angaben für das Auskunftsbegehren «{orgName}»", values: { orgName: selectedOrg.name } })}</h2>
   <div class="data-entry-form">
-    {#if selectedOrg.types.length > 0}
+    {#if serviceTypes.length > 0}
       <section>
            <h3>{$_("which_services_do_you_use", { default: "Welche Dienste nutzt Du?" })}</h3>
-          {#each selectedOrg.types as type}
+          {#each serviceTypes as type}
             <Checkbox label={type.serviceLabel} bind:group={$userData.types} value={type.handle}></Checkbox>
           {/each}
            <p class="small">
