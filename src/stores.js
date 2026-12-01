@@ -14,7 +14,11 @@ export const messages = writable([])
 
 window.addEventListener('hashchange', (event) => {
   userData.update(() => {
-    return getUserDataFromHash()
+    const data = getUserDataFromHash()
+    // the URL already reflects this overlay (e.g. after the back button),
+    // so it must not push another history entry
+    lastOverlay = data.overlay
+    return data
   })
 })
 
@@ -72,6 +76,8 @@ export function revalidateUserData() {
 }
 
 let lastStep
+/** @type {string | undefined} */
+let lastOverlay
 function setUserDataToHash(data) {
   // we version everything, so we can break the data model in the future
   // but still support v1
@@ -87,6 +93,12 @@ function setUserDataToHash(data) {
       lastStep = data.step;
       pushState = true;
     }
+  }
+  // opening or closing an overlay (credits, language picker) is a new history
+  // entry as well, so the back button closes the overlay again
+  if (data.overlay !== lastOverlay) {
+    lastOverlay = data.overlay;
+    pushState = true;
   }
 
   if (pushState) {
@@ -123,6 +135,7 @@ const updateMessagesThrottled = throttle(updateMessages, 300, {
 // Validation (which depends on the loaded org list) happens via revalidateUserData()
 // once the data has been loaded (see main.js).
 const currentUserData = parseUserDataFromHash()
+lastOverlay = currentUserData.overlay
 export const userData = writable(currentUserData)
 userData.subscribe(val => {
   setUserDataToHashThrottled(val)
