@@ -56,6 +56,10 @@ test('NDB aus der Liste wählen erzeugt den Brief nach NDG', async ({ page }, te
 
   const stepUI = page.locator('div.step-ui');
   await expect(stepUI.getByRole('heading', { level: 2, name: `Mach noch einige Angaben für das Auskunftsbegehren «${intelligence.de.org}»` })).toBeVisible();
+  // Der Geschäftsbereich bestimmt nur die Briefart und ist kein abwählbarer Dienst
+  await expect(stepUI.getByRole('heading', { name: 'Welche Dienste nutzt Du?' })).toHaveCount(0);
+  await expect(stepUI.locator('input[type="checkbox"]')).toHaveCount(0);
+
   await stepUI.locator('input#userName').fill('E2E Person');
   await stepUI.locator('textarea#userAddress').fill('E2E Strasse\n1000 E2EOrt');
 
@@ -151,6 +155,23 @@ test('Geschäftsbereiche mit mehreren Organisationen wählen nichts vor', async 
   await expect(stepUI.locator('textarea#orgAddress')).toBeVisible();
   await expect(stepUI.locator('[data-qa="org-search-input"]')).toHaveValue('');
   await expect.poll(() => decodeURI(page.url())).not.toContain('"org":');
+});
+
+test('Ein Link zum NDB ohne Geschäftsbereich erzeugt trotzdem den Brief nach NDG', async ({ page }) => {
+  await page.goto(urlFor({
+    step: 'data_info_request',
+    entry: 'org',
+    org: intelligence.de.org,
+    types: [],
+    name: 'E2E Person',
+    address: 'E2E Strasse\n1000 E2EOrt',
+    date: '28.7.2025',
+  }));
+
+  const letter = page.locator('[data-qa="letter"]');
+  await expect(letter).toContainText('Papiermühlestrasse 20');
+  await expect(letter).toContainText('Bundesgesetzes über den Nachrichtendienst (NDG)');
+  await expect(letter).not.toContainText('Aufbewahrungsdauer der Personendaten');
 });
 
 test('NDB-Brief auf Französisch', async ({ page }, testInfo) => {
