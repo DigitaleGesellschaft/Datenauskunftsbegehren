@@ -6,26 +6,41 @@
 
   import InfoIcon from './icons/InfoIcon.svelte'
   import LanguageIcon from './icons/LanguageIcon.svelte'
+  import { userData } from './stores.js'
   let { activeStep } = $props();
 
-  let showCredits = $state(false)
-  let showLanguagePicker = $state(false)
+  // The open overlay is stored in the URL (userData.overlay), so a shared
+  // link opens the same page (e.g. the credits) and the back button closes it.
+  let showCredits = $derived($userData.overlay === 'credits')
+  let showLanguagePicker = $derived($userData.overlay === 'language')
+
+  /** @param {'credits' | 'language' | null} overlay */
+  function setOverlay(overlay) {
+    userData.update(ud => {
+      if (overlay) {
+        ud.overlay = overlay
+      } else {
+        delete ud.overlay
+      }
+      return ud
+    })
+  }
 </script>
 
 <header>
   <Steps on:step activeStep={activeStep}></Steps>
   <div class="actions">
-    <button class="plain one" data-qa="language-switch-button" onclick={() => showLanguagePicker = true}><LanguageIcon width="38" height="38"></LanguageIcon></button>
-    <button class="plain one" data-qa="credits-button" onclick={() => showCredits = true}><InfoIcon width="38" height="38"></InfoIcon></button>
+    <button class="plain one" data-qa="language-switch-button" onclick={() => setOverlay('language')}><LanguageIcon width="38" height="38"></LanguageIcon></button>
+    <button class="plain one" data-qa="credits-button" onclick={() => setOverlay('credits')}><InfoIcon width="38" height="38"></InfoIcon></button>
   </div>
 </header>
 {#if showLanguagePicker}
-  <Overlay on:close="{() => showLanguagePicker = false}">
+  <Overlay on:close="{() => setOverlay(null)}">
     <LanguagePicker></LanguagePicker>
   </Overlay>
 {/if}
 {#if showCredits}
-  <Overlay on:close="{() => showCredits = false}">
+  <Overlay on:close="{() => setOverlay(null)}">
     <Credits></Credits>
   </Overlay>
 {/if}
