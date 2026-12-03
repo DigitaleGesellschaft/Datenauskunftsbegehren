@@ -24,7 +24,16 @@
     "electronic_form": "Ich bitte Sie, die Auskunft in elektronischer Form zu erteilen, zum Beispiel als PDF- oder CSV-Dateien zum sicheren Download.",
     "confirm_accuracy": "Ich bitte Sie weiter, die Richtigkeit und Vollständigkeit der erteilten Auskunft zu bestätigen.",
     "refusal_explanation": "Sollten Sie die Auskunft wider Erwarten nicht, oder nicht vollständig oder noch nicht erteilen können, ersuche ich Sie um Angaben, wieso die Auskunft verweigert, eingeschränkt oder aufgeschoben wird.",
-    "id_copy_purpose": "Die beiliegende Kopie eines amtlichen Ausweises dient ausschliesslich dem Zweck, mich mit angemessenen Massnahmen zu identifizieren. Die Ausweis-Kopie darf für keinen anderen Zweck verwendet werden."
+    "id_copy_purpose": "Die beiliegende Kopie eines amtlichen Ausweises dient ausschliesslich dem Zweck, mich mit angemessenen Massnahmen zu identifizieren. Die Ausweis-Kopie darf für keinen anderen Zweck verwendet werden.",
+    "intelligence": {
+      "initial_request": "Ich ersuche Sie, insbesondere mit Verweis auf Art. 63 des Bundesgesetzes über den Nachrichtendienst (NDG) vom 25. September 2015, Art. 25 des Bundesgesetzes über den Datenschutz (DSG) vom 25. September 2020 und Art. 8 EMRK, mir innerhalb von 30 Tagen Auskunft über sämtliche über mich gespeicherte Daten in den beim NDB geführten Datensystemen zu erteilen.",
+      "electronic_form": "Ich ersuche Sie, die Auskunft in elektronischer Form zu erteilen, zum Beispiel als PDF- oder CSV-Dateien zum sicheren Download.",
+      "confirm_accuracy": "Ich ersuche Sie weiter, die Richtigkeit und Vollständigkeit der erteilten Auskunft zu bestätigen.",
+      "deadline": "Die Auskunft hat innert der gesetzlichen Frist von 30 Tagen zu erfolgen. Sollte dies dem NDB wider Erwarten nicht möglich sein, so hat der NDB mich zu benachrichtigen, bis wann das Gesuch beantwortet wird. Ausserdem bestehe ich darauf, dass die Auskunft nicht nur bis zum heutigen Datum des Auskunftsgesuchs erteilt wird, sondern bis und mit dem Datum, an dem das Gesuch bearbeitet wird.",
+      "refusal_explanation": "Sollten Sie die Auskunft wider Erwarten nicht, nicht vollständig oder noch nicht erteilen können, ersuche ich Sie um Angaben, wieso die Auskunft verweigert, eingeschränkt oder aufgeschoben wird.",
+      "forwarding": "Sollten Sie für die Auskunft ganz oder teilweise nicht zuständig sein, gehe ich davon aus, dass Sie mein Gesuch von Amtes wegen an die zuständigen Behörden weiterleiten.",
+      "id_copy_purpose": "Die beiliegende Kopie eines amtlichen Ausweises dient ausschliesslich dem Zweck, mich mit angemessenen Massnahmen zu identifizieren. Die Ausweiskopie darf für keinen anderen Zweck verwendet werden."
+    }
   },
   "closing": "Besten Dank und freundliche Grüsse",
   "attachment_official_id": "Beilage: Amtlicher Ausweis (Kopie)",

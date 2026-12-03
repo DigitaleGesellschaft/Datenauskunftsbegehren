@@ -24,7 +24,16 @@
     "electronic_form": "Je vous prie de me transmettre les données sous une forme électronique permettant le téléchargement sécurisé, par exemple en tant que fichier PDF ou CSV.",
     "confirm_accuracy": "Je vous prie de me confirmer que les renseignements transmis sont complets et correspondent à la réalité.",
     "refusal_explanation": "Si la transmission ou la transmission complète des informations n'a pas été possible pour une raison imprévue, je vous prie de m'indiquer pour quelle raison celle-ci a été refusée, restreinte ou repoussée.",
-    "id_copy_purpose": "La copie du document d'identité officiel est une mesure raisonnable qui permettra de m'identifier et ne sert que ce but. Elle ne doit pas être utilisée à d'autres fins."
+    "id_copy_purpose": "La copie du document d'identité officiel est une mesure raisonnable qui permettra de m'identifier et ne sert que ce but. Elle ne doit pas être utilisée à d'autres fins.",
+    "intelligence": {
+      "initial_request": "Je me fonde sur l'article 63 de la Loi fédérale sur le renseignement (LRens) du 25 septembre 2015, l'art. 25 de la Loi fédérale sur la protection des données (LPD) du 25 septembre 2020 et l'art. 8 de la CEDH pour vous demander de m'indiquer dans un délai de 30 jours toutes les données contenues sur moi dans le système du SRC.",
+      "electronic_form": "Je vous prie de me transmettre les renseignements sous forme électronique permettant un téléchargement sûr, en tant que fichier PDF ou CSV par exemple.",
+      "confirm_accuracy": "Je vous prie également de me confirmer que les données sont complètes et justes.",
+      "deadline": "Le renseignement doit avoir lieu dans un délai de 30 jours. Si le SRC ne peut pas le tenir, il doit m'informer quand il pourra donner suite à ma requête. Je souhaite également que le renseignement comprenne toutes les données au moment du traitement de cette demande, et non pas à partir de l'envoi de celle-ci.",
+      "refusal_explanation": "Je vous prie de m'indiquer les raisons si les données exigées sont refusées, repoussées ou restreintes.",
+      "forwarding": "Je pars du principe que la présente demande sera transmise à l'organe compétent pour traiter ma demande s'il ne s'agit pas de vous.",
+      "id_copy_purpose": "Le document d'identité officiel en copie ne sert qu'à m'identifier. Il ne doit servir à la poursuite d'aucun autre intérêt."
+    }
   },
   "closing": "Je vous remercie et vous adresse mes meilleures salutations",
   "attachment_official_id": "En annexe: Pièce d'identité (copie)",
