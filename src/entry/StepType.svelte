@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { data, userData } from '../stores.js';
   import VariableInput from '../VariableInput.svelte';
   import UserAddress from './UserAddress.svelte';
@@ -8,6 +9,23 @@
   let selectedType = $derived($data.getType($userData.types[0]))
   let variables = $derived(selectedType ? selectedType.variables : [])
   let orgsWithType = $derived($data.getCurrentlySelectableOrgs().filter(org => org.hasType(selectedType)))
+
+  // A sector with a single organisation (e.g. the intelligence service) preselects it, once per
+  // sector, so that clearing the selection afterwards is respected. A recipient chosen or typed
+  // before is never overwritten.
+  /** @type {string | undefined} */
+  let preselectedForType = undefined
+  $effect(() => {
+    const type = selectedType
+    const orgs = orgsWithType
+    if (!type || preselectedForType === type.handle) return
+    preselectedForType = type.handle
+    untrack(() => {
+      if (orgs.length === 1 && !$userData.org && !$userData.orgAddressEntry) {
+        $userData.org = orgs[0].name
+      }
+    })
+  })
 
 </script>
 
