@@ -271,3 +271,22 @@ test('Meldung zu fehlenden Suchtreffern in der Organisationsauswahl ist überset
 
   await page.screenshot({ path: screenshotPath(testInfo, '02-keine-organisation-gefunden-franzoesisch.png') });
 });
+
+test('Geöffnete Spracheinstellungen werden in der URL abgebildet und lassen sich per Link teilen', async ({ page, context }) => {
+  await page.goto('');
+
+  await page.locator('[data-qa="language-switch-button"]').click();
+  await page.locator('input[name="ui-language"][value="fr"]').click();
+  await expect(page.locator('.language-picker h2')).toHaveText('Paramètres de langue');
+  await expect.poll(() => decodeURI(new URL(page.url()).hash)).toContain('"overlay":"language"');
+
+  // Die geteilte URL öffnet direkt die Spracheinstellungen in der gewählten Sprache
+  const sharedPage = await context.newPage();
+  await sharedPage.goto(page.url());
+  await expect(sharedPage.locator('.language-picker h2')).toHaveText('Paramètres de langue');
+  await expect(sharedPage.locator('input[name="ui-language"][value="fr"]')).toBeChecked();
+
+  // Zurück-Button schliesst die Spracheinstellungen
+  await page.goBack();
+  await expect(page.locator('.language-picker')).toBeHidden();
+});

@@ -132,3 +132,36 @@ test('Credits verweisen auf Französisch auf die OPDo statt auf die OLPD', async
   await expect(credits.getByRole('link', { name: 'Art. 19 OPDo' })).toHaveAttribute('href', 'https://www.fedlex.admin.ch/eli/oc/2022/568/fr#art_19');
   await expect(credits).not.toContainText('OLPD');
 });
+
+test('Geöffnete Info wird in der URL abgebildet und lässt sich per Link teilen', async ({ page, context }, testInfo) => {
+  await page.goto('');
+
+  await page.locator('[data-qa="credits-button"]').click();
+  await expect(page.locator('.credits')).toBeVisible();
+  await expect.poll(() => decodeURI(new URL(page.url()).hash)).toContain('"overlay":"credits"');
+
+  // Die geteilte URL öffnet direkt die Info-Seite
+  const sharedUrl = page.url();
+  const sharedPage = await context.newPage();
+  await sharedPage.goto(sharedUrl);
+  await expect(sharedPage.locator('.credits')).toBeVisible();
+  await sharedPage.screenshot({ path: screenshotPath(testInfo, '01-info-via-url.png'), fullPage: true });
+
+  // Schliessen entfernt die Info aus der URL
+  await sharedPage.locator('[data-qa="overlay-close-button"]').click();
+  await expect(sharedPage.locator('.credits')).toBeHidden();
+  await expect.poll(() => decodeURI(new URL(sharedPage.url()).hash)).not.toContain('overlay');
+});
+
+test('Zurück-Button im Browser schliesst die Info wieder', async ({ page }) => {
+  await page.goto('');
+
+  await page.locator('[data-qa="credits-button"]').click();
+  await expect(page.locator('.credits')).toBeVisible();
+  // Die URL wird gedrosselt aktualisiert, erst danach existiert der History-Eintrag
+  await expect.poll(() => decodeURI(new URL(page.url()).hash)).toContain('"overlay":"credits"');
+
+  await page.goBack();
+  await expect(page.locator('.credits')).toBeHidden();
+  await expect(page.locator('h1')).toHaveText('Generiere dein Datenauskunftsbegehren');
+});
