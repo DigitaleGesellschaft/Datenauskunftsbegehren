@@ -21,6 +21,9 @@ export default defineConfig({
     __GIT_REVISION__: JSON.stringify(gitRevision),
   },
   plugins: [svelte()],
+  // The e2e tests start a second dev server (with the test banner). It needs a cache directory of its own:
+  // Vite keeps its process lock and the optimised dependencies there, which two servers must not share.
+  cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   server: {
     open: true
   },
