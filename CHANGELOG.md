@@ -1,1 +1,35 @@
-- fix(i18n): reference the DSV/OPDo instead of the repealed VDSG/OLPD (#237)
+- feat(letter): add data access request letters for authorities and police (#239, #240)
+- fix(tooling): give the banner dev server its own cache directory
+- feat(entry): do not offer letter-defining sectors as deselectable services
+- test(followup): accept both labels of the incomplete answer concern
+- feat(entry): preselect the only organisation of a business sector
+- feat(letter): add data access request to the Federal Intelligence Service (#238)
+- feat: Version und Commit in den Credits verlinken
+- feat(url): reflect credits and language settings in the URL (#244)
+- chore(deps-dev): bump the playwright group across 1 directory with 2 updates
+- chore(deps-dev): bump svelte-check from 4.7.9 to 4.8.0
+- chore(deps-dev): bump svelte from 5.60.2 to 5.61.0
+- chore(deps-dev): bump vite from 8.4.1 to 8.4.2 in the vite group
+- chore(deps-dev): bump the playwright group across 1 directory with 2 updates
+- chore(deps-dev): bump svelte from 5.59.2 to 5.60.2
+- chore(deps-dev): bump svelte-check from 4.7.8 to 4.7.9
+- chore(deps-dev): bump the vite group with 2 updates
+- chore(deps-dev): bump the vite group with 2 updates
+- chore(deps-dev): bump svelte from 5.59.1 to 5.59.2
+- chore(deps-dev): bump @types/node from 26.6.6 to 26.6.11
+- chore(deps-dev): bump svelte from 5.57.3 to 5.59.1
+- chore(deps-dev): bump @tsconfig/svelte from 5.0.8 to 5.0.9
+- chore(deps-dev): bump the playwright group with 2 updates
+- chore(deps-dev): bump vite from 8.3.6 to 8.3.8 in the vite group
+- chore(deps-dev): bump vite from 8.3.5 to 8.3.6 in the vite group
+- chore(deps-dev): bump the playwright group with 2 updates
+- chore(deps-dev): bump svelte from 5.57.2 to 5.57.3 (#251)
+- chore(deps-dev): bump @types/node from 26.6.5 to 26.6.6 (#252)
+- chore(deps-dev): bump svelte-check from 4.7.7 to 4.7.8 (#253)
+- chore(deps-dev): bump @types/node from 26.6.4 to 26.6.5 (#249)
+- chore(deps-dev): bump svelte-check from 4.7.6 to 4.7.7 (#250)
+- chore(deps-dev): bump vite from 8.3.4 to 8.3.5 in the vite group (#248)
+- chore(deps-dev): bump the playwright group across 1 directory with 2 updates (#230)
+- chore(deps-dev): bump vite (#231)
+- chore(deps-dev): bump svelte from 5.57.1 to 5.57.2 (#232)
+- chore(deps): bump svelte-floating-ui from 1.5.8 to 1.6.2 (#233)
