@@ -4,11 +4,15 @@
   import HideNodeAction from './HideNodeAction.svelte';
   import {data, getDatePlaceholder, orgAddressHtml, userAddressHtml, userData} from '../stores.js';
   import {nl2br, escapeHtml} from '../lib.js';
+  import { getLetterKind } from './letterKind.js';
+  import { langCor } from '../stores.js';
 
   // Ausbleibende Auskunft
   // Keine Reaktion auf Auskunftsbegehren
   let LetterDataInfoReqRemindNode = $state()
   let selectedOrg = $derived($data.getOrg($userData.org))
+  // The authority wording only exists in German; in other languages the general letter applies.
+  let authorityWording = $derived($langCor === 'de' && getLetterKind($data.getTypes($userData.types || []), selectedOrg) === 'authority')
   let customOpening
   let orgAddressTo = $derived(selectedOrg ? nl2br(escapeHtml(selectedOrg.address)) : '')
   let hidePrivacyStatementParagraphs = false
@@ -130,12 +134,21 @@
         data-label={$_("date_of_request_label", { default: "Datum Begehren" })}
         class:empty={!$userData.dataInfoRequestDate || $userData.dataInfoRequestDate.length === 0}
         bind:innerHTML={$userData.dataInfoRequestDate}></span>{$_("letter_info_req_remind.unanswered_request_post", { default: " stellte ich ein Datenauskunftsbegehren, das bis heute unbeantwortet geblieben ist." })}</p>
-    <p contenteditable spellcheck="false">
-      {$_("letter_info_req_remind.legal_reference", { default: "Gemäss Art.\u00A018 der Verordnung über den Datenschutz (Datenschutzverordnung, DSV) vom 31.\u00A0August\u00A02022 müssen die Auskunft oder die Information über eine verzögerte Auskunft innerhalb von 30 Tagen erfolgen. Ebenfalls innerhalb von 30 Tagen muss mitgeteilt werden, wenn die Auskunft verweigert oder aufgeschoben wird." })}
-    </p>
-    <p contenteditable spellcheck="false">
-      {$_("letter_info_req_remind.enforcement", { default: "Ich bitte Sie entsprechend, die Auskunft zu erteilen. Sollten Sie weiterhin keine Auskunft erteilen, behalte ich mir jederzeit vor, mein Auskunftsrecht auf dem Rechtsweg durchzusetzen oder Anzeige beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) zu erstatten.  Ich weise ausserdem vorsorglich darauf hin, dass das vorsätzliche Erteilen einer falschen oder unvollständigen Auskunft auf Antrag mit Busse bis zu 250'000 Franken bestraft werden kann (Art.\u00A060\u00A0DSG)." })}
-    </p>
+    {#if authorityWording}
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_remind.authority.legal_reference", { default: "Gemäss der einschlägigen Datenschutzgesetzgebung müssen die Auskunft oder die Information über eine verzögerte Auskunft innerhalb von 30 Tagen erfolgen. Ebenfalls innerhalb von 30 Tagen muss mitgeteilt werden, wenn die Auskunft verweigert oder aufgeschoben wird." })}
+      </p>
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_remind.authority.enforcement", { default: "Ich bitte Sie entsprechend, die Auskunft zu erteilen. Sollten Sie weiterhin keine Auskunft erteilen, behalte ich mir jederzeit vor, mein Auskunftsrecht mittels einer Rechtsverweigerungs- bzw. Rechtsverzögerungsbeschwerde durchzusetzen." })}
+      </p>
+    {:else}
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_remind.legal_reference", { default: "Gemäss Art.\u00A018 der Verordnung über den Datenschutz (Datenschutzverordnung, DSV) vom 31.\u00A0August\u00A02022 müssen die Auskunft oder die Information über eine verzögerte Auskunft innerhalb von 30 Tagen erfolgen. Ebenfalls innerhalb von 30 Tagen muss mitgeteilt werden, wenn die Auskunft verweigert oder aufgeschoben wird." })}
+      </p>
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_remind.enforcement", { default: "Ich bitte Sie entsprechend, die Auskunft zu erteilen. Sollten Sie weiterhin keine Auskunft erteilen, behalte ich mir jederzeit vor, mein Auskunftsrecht auf dem Rechtsweg durchzusetzen oder Anzeige beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) zu erstatten.  Ich weise ausserdem vorsorglich darauf hin, dass das vorsätzliche Erteilen einer falschen oder unvollständigen Auskunft auf Antrag mit Busse bis zu 250'000 Franken bestraft werden kann (Art.\u00A060\u00A0DSG)." })}
+      </p>
+    {/if}
 
     <div class="no-break-inside">
       <p contenteditable spellcheck="false" class="no-break-after">

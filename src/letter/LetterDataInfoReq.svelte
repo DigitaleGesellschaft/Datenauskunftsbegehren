@@ -3,6 +3,8 @@
   import Paragraph from './Paragraph.svelte';
   import Bullets from './Bullets.svelte';
   import LetterDataInfoReqIntelligence from './LetterDataInfoReqIntelligence.svelte';
+  import LetterDataInfoReqAuthority from './LetterDataInfoReqAuthority.svelte';
+  import { getLetterKind, getAuthorityTypesWithParagraphs } from './letterKind.js';
   import RemoveNodeAction from './RemoveNodeAction.svelte';
   import HideNodeAction from './HideNodeAction.svelte';
   import { c as _ } from '../stores.js';
@@ -16,12 +18,9 @@
   let selectedOrg = $derived($data.getOrg($userData.org))
   let selectedTypes = $derived($data.getTypes($userData.types || []))
   let selectedEvent = $derived($data.getEvent($userData.event))
-  // Requests to the Federal Intelligence Service rest on the NDG instead of the DSG
-  // and therefore use a letter body of their own.
-  // The organisation's own sector counts as well, so a saved link without it still gets this letter.
-  let isIntelligenceRequest = $derived(
-    selectedTypes.some(type => type.handle === 'intelligence')
-    || !!selectedOrg?.types.some((/** @type {import('../models/Type.js').default} */ type) => type.handle === 'intelligence'))
+  // Requests to the Federal Intelligence Service (NDG) and to authorities (public data protection
+  // legislation) rest on other laws than the DSG and therefore use a letter body of their own.
+  let letterKind = $derived(getLetterKind(selectedTypes, selectedOrg))
   // Types such as "intelligence" or "authority" only select the letter and add no paragraphs.
   let typesWithParagraphs = $derived(selectedTypes.filter(type => type.paragraphs && type.paragraphs.length > 0))
   let customOpening = $state()
@@ -165,8 +164,10 @@
       {/await}
     {/if}
 
-    {#if isIntelligenceRequest}
+    {#if letterKind === 'intelligence'}
       <LetterDataInfoReqIntelligence></LetterDataInfoReqIntelligence>
+    {:else if letterKind === 'authority'}
+      <LetterDataInfoReqAuthority typesWithParagraphs={getAuthorityTypesWithParagraphs(selectedTypes, selectedOrg)}></LetterDataInfoReqAuthority>
     {:else}
       <p contenteditable spellcheck="false">
         {$_("letter.initial_request", {default: "Ich ersuche Sie, insbesondere mit Verweis auf Art.\u00A025 des Bundesgesetzes über den Datenschutz (DSG) vom 25.\u00A0September\u00A02020, mir innerhalb von 30 Tagen mitzuteilen, ob Daten über mich bearbeitet werden."})}

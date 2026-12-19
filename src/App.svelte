@@ -29,7 +29,12 @@
 
   import {data, userData, userAddressHtml, orgAddressHtml, userDesire, langUi, langCor} from './stores.js'
   import { get } from 'svelte/store'
+  import { getLetterKind } from './letter/letterKind.js'
   let desires = $derived($data && $data.desires ? $data.desires.filter(desire => desire.handle !== 'data_info_request') : [])
+
+  // The German follow-up letter to authorities has one variant per kind of restriction of the information
+  let authorityFollowUp = $derived($langCor === 'de'
+    && getLetterKind($data.getTypes($userData.types || []), $data.getOrg($userData.org)) === 'authority')
 
   const MEMBERSHIP_LINK = 'https://www.digitale-gesellschaft.ch/uber-uns/unterstuetzer-werden/'
   const NEWSLETTER_LINK = 'https://www.digitale-gesellschaft.ch/uber-uns/newsletter/'
@@ -196,7 +201,12 @@
         <section>
           <h2>{$_('steps_one.followup', { default: 'Zu einem bereits gestellten Datenauskunftsbegehren nachfassen' })}</h2>
           {#each desires as desire}
+            {#if desire.handle === 'incomplete_answer' && authorityFollowUp}
+              <button class="one" data-qa="incomplete-justified" onclick={() => {$userData.entry = 'followup'; $userData.desire = desire.handle; $userData.restrictionJustified = true; setStep({detail: desire.handle}); }}>{$_('nav.incomplete_justified', { default: 'Ich erhielt eine unvollständige Antwort (Einschränkung begründet)' })}</button>
+              <button class="one" data-qa="incomplete-unjustified" onclick={() => {$userData.entry = 'followup'; $userData.desire = desire.handle; $userData.restrictionJustified = false; setStep({detail: desire.handle}); }}>{$_('nav.incomplete_unjustified', { default: 'Ich erhielt eine unvollständige Antwort (Einschränkung unbegründet)' })}</button>
+            {:else}
               <button class="one" onclick={() => {$userData.entry = 'followup'; $userData.desire = desire.handle; setStep({detail: desire.handle}); }}>{desire.label}</button>
+            {/if}
           {/each}
         </section>
       </div>

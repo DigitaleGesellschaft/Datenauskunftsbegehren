@@ -33,6 +33,23 @@
       "refusal_explanation": "Je vous prie de m'indiquer les raisons si les données exigées sont refusées, repoussées ou restreintes.",
       "forwarding": "Je pars du principe que la présente demande sera transmise à l'organe compétent pour traiter ma demande s'il ne s'agit pas de vous.",
       "id_copy_purpose": "Le document d'identité officiel en copie ne sert qu'à m'identifier. Il ne doit servir à la poursuite d'aucun autre intérêt."
+    },
+    "authority": {
+      "initial_request": "Je me fonde sur la législation sur la protection des données pour vous demander de m'indiquer dans un délai de 30 jours si des données me concernant ont été traitées au sein de la présente administration.",
+      "info_requirement": "Dans la mesure où des données me concernant ont été traitées, je vous prie de m'indiquer les informations nécessaires à la mise en œuvre de mes droits en vertu de la législation sur la protection des données et d'un traitement transparent.",
+      "request_info_list": "Je vous prie ainsi de me transmettre les informations suivantes:",
+      "list_item_1": "Identité et contact de tous les responsables",
+      "list_item_2": "Toutes les données traitées telles qu'elles sont en votre possession",
+      "list_item_3": "Le but du traitement ainsi que la base légale pour le traitement des données personnelles",
+      "list_item_4": "La durée de conservation des données",
+      "list_item_5": "L'origine des données personnelles",
+      "list_item_6": "Le destinataire des données personnelles",
+      "list_item_7": "L'existence d'un processus de décision automatisée et sa logique",
+      "electronic_form": "Je vous prie de me transmettre les renseignements sous forme électronique permettant un téléchargement sûr, en tant que fichier PDF ou CSV par exemple.",
+      "confirm_accuracy": "Je vous prie également de me confirmer que les données sont complètes et justes.",
+      "refusal_explanation": "Je vous prie de m'indiquer les éventuelles raisons si les données sont refusées, repoussées ou restreintes.",
+      "forwarding": "Je pars du principe que la présente demande sera transmise à l'organe compétent pour traiter ma demande s'il ne s'agit pas de vous.",
+      "id_copy_purpose": "La copie ci-jointe d'un document d'identité officiel sert exclusivement à m'identifier par des mesures appropriées. Elle ne doit être utilisée à aucune autre fin."
     }
   },
   "closing": "Je vous remercie et vous adresse mes meilleures salutations",
