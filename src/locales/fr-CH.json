@@ -47,7 +47,9 @@
   "nav": {
     "back_to_entry": "❮ à la saisie",
     "followup": "Suivi",
-    "print_now": "Imprimer ❯"
+    "print_now": "Imprimer ❯",
+    "incomplete_justified": "J'ai reçu une réponse incomplète (restriction motivée)",
+    "incomplete_unjustified": "J'ai reçu une réponse incomplète (restriction non motivée)"
   },
   "app": {
     "title": "Générer une demande d'accès à ses données personnelles",
@@ -132,7 +134,12 @@
   },
   "details": "Détails",
   "step_followup": {
-    "instructions": "Ajouter des informations supplémentaires pour la demande d'accès"
+    "instructions": "Ajouter des informations supplémentaires pour la demande d'accès",
+    "restriction": {
+      "title": "Restriction du renseignement",
+      "justified": "La restriction est motivée",
+      "unjustified": "La restriction n'est pas motivée"
+    }
   },
   "organisation": "Organisation",
   "select_organisation": "Choisis un prestataire",

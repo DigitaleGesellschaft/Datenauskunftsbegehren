@@ -4,11 +4,17 @@
   import HideNodeAction from './HideNodeAction.svelte';
   import {data, getDatePlaceholder, orgAddressHtml, userAddressHtml, userData} from '../stores.js';
   import {nl2br, escapeHtml} from '../lib.js';
+  import { getLetterKind } from './letterKind.js';
+  import { langCor } from '../stores.js';
 
   // Unvollständige Auskunft
   // Unvollständige Auskunft nach Auskunftsbegehren
   let LetterDataInfoReqDemandNode = $state()
   let selectedOrg = $derived($data.getOrg($userData.org))
+  // The authority wording only exists in German; in other languages the general letter applies.
+  let authorityWording = $derived($langCor === 'de' && getLetterKind($data.getTypes($userData.types || []), selectedOrg) === 'authority')
+  // Constellation 1: the restriction of the information is justified; 2 (default): it is not.
+  let restrictionJustified = $derived($userData.restrictionJustified === true)
   let customOpening
   let orgAddressTo = $derived(selectedOrg ? nl2br(escapeHtml(selectedOrg.address)) : '')
   let hidePrivacyStatementParagraphs = false
@@ -146,12 +152,27 @@
        <li contenteditable spellcheck="false">{$_("letter_info_req_demand_list_missing", {default: "[Auflistung der fehlenden Daten]"})}</li>
        <li contenteditable spellcheck="false">...</li>
      </ul>
-    <p contenteditable spellcheck="false">
-      {$_("letter_info_req_demand_refusal", {default: "Gemäss Art.\u00A018 der Verordnung über den Datenschutz (Datenschutzverordnung, DSV) vom 31.\u00A0August\u00A02022 müssen Angaben geliefert werden, wieso eine Auskunft eingeschränkt wurde. Ich bitte Sie entsprechend, vollständig Auskunft zu erteilen oder Angaben zu liefern, wieso die Auskunft eingeschränkt wurde.."})}
-    </p>
-    <p contenteditable spellcheck="false">
-      {$_("letter_info_req_demand_enforcement", {default: "Sollten Sie weiterhin keine vollständige Auskunft erteilen, behalte ich mir jederzeit vor, mein Auskunftsrecht auf dem Rechtsweg durchzusetzen oder Anzeige beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) zu erstatten. Ich weise ausserdem darauf hin, dass das vorsätzliche Erteilen einer falschen oder unvollständigen Auskunft auf Antrag mit Busse bis zu 250'000 Franken bestraft werden kann (Art.\u00A060\u00A0DSG)."})}
-    </p>
+    {#if authorityWording}
+      {#if restrictionJustified}
+        <p contenteditable spellcheck="false">
+          {$_("letter_info_req_demand_authority.justified_request", { default: "Ich bitte Sie entsprechend, vollständig Auskunft zu erteilen." })}
+        </p>
+      {:else}
+        <p contenteditable spellcheck="false">
+          {$_("letter_info_req_demand_authority.unjustified_refusal", { default: "Gemäss der einschlägigen Datenschutzgesetzgebung müssen Angaben geliefert werden, wieso eine Auskunft eingeschränkt wurde. Ich bitte Sie entsprechend, vollständig Auskunft zu erteilen oder Angaben zu liefern, wieso die Auskunft eingeschränkt wurde." })}
+        </p>
+      {/if}
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_demand_authority.decision", { default: "Sollten Sie weiterhin keine vollständige Auskunft erteilen, bitte ich Sie, mir dies in einer anfechtbaren Verfügung mitzuteilen." })}
+      </p>
+    {:else}
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_demand_refusal", {default: "Gemäss Art.\u00A018 der Verordnung über den Datenschutz (Datenschutzverordnung, DSV) vom 31.\u00A0August\u00A02022 müssen Angaben geliefert werden, wieso eine Auskunft eingeschränkt wurde. Ich bitte Sie entsprechend, vollständig Auskunft zu erteilen oder Angaben zu liefern, wieso die Auskunft eingeschränkt wurde.."})}
+      </p>
+      <p contenteditable spellcheck="false">
+        {$_("letter_info_req_demand_enforcement", {default: "Sollten Sie weiterhin keine vollständige Auskunft erteilen, behalte ich mir jederzeit vor, mein Auskunftsrecht auf dem Rechtsweg durchzusetzen oder Anzeige beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) zu erstatten. Ich weise ausserdem darauf hin, dass das vorsätzliche Erteilen einer falschen oder unvollständigen Auskunft auf Antrag mit Busse bis zu 250'000 Franken bestraft werden kann (Art.\u00A060\u00A0DSG)."})}
+      </p>
+    {/if}
 
      <div class="no-break-inside">
        <p contenteditable spellcheck="false" class="no-break-after">

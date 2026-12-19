@@ -6,13 +6,14 @@
   import VariableInput from '../VariableInput.svelte';
   import Checkbox from '../form/Checkbox.svelte';
   import UserAddress from './UserAddress.svelte';
+  import { LETTER_DEFINING_HANDLES } from '../letter/letterKind.js';
 
   let selectedOrg = $derived($data.getOrg($userData.org))
   let variables = $derived(selectedOrg ? selectedOrg.variables : [])
-  // Only sectors that add paragraphs are services the user can choose. Sectors without paragraphs,
-  // such as the intelligence service, merely determine the letter and must not be deselected.
+  // Only sectors that add paragraphs are services the user can choose. Sectors that determine the letter,
+  // such as the intelligence service, authorities or the police, must not be deselected.
   let serviceTypes = $derived(selectedOrg
-    ? selectedOrg.types.filter((/** @type {import('../models/Type.js').default} */ type) => type.paragraphs && type.paragraphs.length > 0)
+    ? selectedOrg.types.filter((/** @type {import('../models/Type.js').default} */ type) => type.paragraphs && type.paragraphs.length > 0 && !LETTER_DEFINING_HANDLES.includes(type.handle))
     : [])
 
   $effect(() => {

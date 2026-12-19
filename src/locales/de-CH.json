@@ -47,7 +47,9 @@
   "nav": {
     "back_to_entry": "❮ zur Dateneingabe",
     "followup": "Nachfassen",
-    "print_now": "Jetzt drucken ❯"
+    "print_now": "Jetzt drucken ❯",
+    "incomplete_justified": "Ich erhielt eine unvollständige Antwort (Einschränkung begründet)",
+    "incomplete_unjustified": "Ich erhielt eine unvollständige Antwort (Einschränkung unbegründet)"
   },
   "app": {
     "title": "Generiere dein Datenauskunftsbegehren",
@@ -132,7 +134,12 @@
   },
   "details": "Details",
   "step_followup": {
-    "instructions": "Mach noch einige Angaben für das Auskunftsbegehren"
+    "instructions": "Mach noch einige Angaben für das Auskunftsbegehren",
+    "restriction": {
+      "title": "Einschränkung der Auskunft",
+      "justified": "Die Einschränkung ist begründet",
+      "unjustified": "Die Einschränkung ist unbegründet"
+    }
   },
   "organisation": "Organisation",
   "select_organisation": "Wähle eine Organisation",
