@@ -41,7 +41,7 @@ case "$CMD" in
                # Both servers start only after npm install: node_modules may still hold the musl
                # binaries from an alpine-based command, which crashes vite in this glibc image.
                npm run dev &
-               VITE_TEST_BANNER=true npx vite --port 5174 &
+               VITE_CACHE_DIR=node_modules/.vite-banner VITE_TEST_BANNER=true npx vite --port 5174 &
                wait_for_port() {
                  for _ in \$(seq 120); do
                    (echo > /dev/tcp/localhost/\$1) 2>/dev/null && return 0

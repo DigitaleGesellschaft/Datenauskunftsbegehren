@@ -68,7 +68,7 @@ export default defineConfig({
   //   reuseExistingServer: !process.env.CI,
   // },
   webServer: {
-    command: 'VITE_TEST_BANNER=true vite --port 5174',
+    command: 'VITE_CACHE_DIR=node_modules/.vite-banner VITE_TEST_BANNER=true vite --port 5174',
     url: 'http://localhost:5174',
     reuseExistingServer: !process.env.CI,
   },
