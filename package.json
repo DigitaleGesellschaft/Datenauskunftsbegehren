@@ -16,7 +16,7 @@
     "@playwright/test": "^1.66.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "playwright": "^1.57.0",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.1",
