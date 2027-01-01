@@ -51,7 +51,7 @@ npx playwright install
 npm run dev
 ```
 
-Navigate to [localhost:5173](http://localhost:5173). You should see the App runnning.
+Navigate to [localhost:5173](http://localhost:5173). You should see the App running.
 
 If you're using [Visual Studio Code](https://code.visualstudio.com/) we recommend installing the official extension [Svelte for VS Code](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
 
@@ -113,7 +113,7 @@ To create an optimised version of the app:
 npm run preview
 ```
 
-Navigate to [localhost:8080](http://localhost:8080). You should see the App runnning.
+Navigate to [localhost:8080](http://localhost:8080). You should see the App running.
 
 ### Deployment
 
